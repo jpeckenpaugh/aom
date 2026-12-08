@@ -1,0 +1,8 @@
+services:
+  aom:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    environment:
+      - SDL_VIDEODRIVER=dummy
+      - SDL_AUDIODRIVER=dummy

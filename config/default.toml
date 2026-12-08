@@ -1,0 +1,14 @@
+[display]
+base_screen_width = 1280
+base_screen_height = 720
+default_framebuffer = "high"
+
+[frame_rate]
+native_fps = 60
+browser_fps = 30
+web_fixed_fps = 10
+
+[build]
+python_version = "3.14"
+pygbag_version = "0.9.3"
+template = "default-browserfs.tmpl"

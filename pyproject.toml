@@ -1,0 +1,18 @@
+[project]
+name = "aom"
+version = "0.1.0"
+description = "Age of Mycology — playable browser build and runtime inputs"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "pygame-ce==2.5.7",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["AoM"]
