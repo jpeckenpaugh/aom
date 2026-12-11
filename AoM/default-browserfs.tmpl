@@ -836,5 +836,206 @@ frameborder="1"
     })();
     </script>
 
+    <script type="application/javascript">
+    /* INDEX embed hook (window.ageOfMycology).
+     *
+     * The Python side (AoM/web_embed.py) consumes __AOM_DEMO_REQUEST__ inside
+     * the game loop and publishes __AOM_EMBED_STATE__ each frame. This wrapper
+     * only translates the public API to those two globals, so it can never
+     * block Pygbag boot and every call degrades safely before the bridge is up.
+     *
+     * Events: window "ageOfMycology:event" with detail
+     *   { game:"ageOfMycology", type:"demo:start"|"demo:stop"|"score"|"ready", ... }
+     * AutoGuide stops itself on real player input (note_manual_activity), and
+     * this wrapper also treats keydown/pointerdown as a demo stop.
+     */
+    (function () {
+      var EVENT_NAME = 'ageOfMycology:event';
+      var START_TIMEOUT_MS = 45000;
+      var active = false;
+      var seeingDemo = false;
+      var watching = false;
+      var lastLumens = null;
+      var pollTimer = null;
+
+      function emit(type, detail) {
+        var payload = { game: 'ageOfMycology', type: type, at: Date.now() };
+        if (detail) for (var key in detail) if (Object.prototype.hasOwnProperty.call(detail, key)) payload[key] = detail[key];
+        try {
+          window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: payload }));
+        } catch (err) { /* old browser: events are best-effort */ }
+        return payload;
+      }
+
+      function readPythonState() {
+        var raw = window.__AOM_EMBED_STATE__;
+        if (!raw) return null;
+        try {
+          var parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function getState() {
+        var python = readPythonState();
+        if (!python) {
+          return {
+            game: 'ageOfMycology',
+            version: '1.0.0',
+            booted: !!window.__AOM_LOADED__,
+            bridge: false,
+            demoActive: active,
+            autoplay: 'unknown',
+            note: 'Python state bridge is not ready yet.',
+          };
+        }
+        var merged = {
+          game: 'ageOfMycology',
+          version: '1.0.0',
+          bridge: true,
+          demoActive: active,
+        };
+        for (var key in python) if (Object.prototype.hasOwnProperty.call(python, key)) merged[key] = python[key];
+        if (active && merged.demo !== true) {
+          // The game stopped AutoGuide on its own (real input or game state).
+          active = false;
+          merged.demoActive = false;
+        }
+        return merged;
+      }
+
+      function requestStart() {
+        window.__AOM_DEMO_REQUEST__ = 'start';
+      }
+
+      function requestStop() {
+        window.__AOM_DEMO_REQUEST__ = 'stop';
+      }
+
+      function waitForBridge(deadline) {
+        return new Promise(function (resolve, reject) {
+          function tick() {
+            var state = readPythonState();
+            if (state) { resolve(state); return; }
+            if (Date.now() > deadline) {
+              reject(new Error('Age of Mycology did not finish booting the demo bridge'));
+              return;
+            }
+            setTimeout(tick, 150);
+          }
+          tick();
+        });
+      }
+
+      function waitForAutoplay(deadline) {
+        return new Promise(function (resolve, reject) {
+          function tick() {
+            var state = readPythonState();
+            if (state && state.demo === true) { resolve(state); return; }
+            if (Date.now() > deadline) {
+              reject(new Error('AutoGuide did not start'));
+              return;
+            }
+            setTimeout(tick, 150);
+          }
+          tick();
+        });
+      }
+
+      function onUserInput(event) {
+        if (!active) return;
+        if (event && event.__aomDemoEvent) return;
+        control.stopDemo('user-input');
+      }
+
+      var userInputBound = false;
+      function bindUserInput() {
+        if (userInputBound) return;
+        userInputBound = true;
+        window.addEventListener('keydown', onUserInput, true);
+        window.addEventListener('pointerdown', onUserInput, true);
+      }
+      function unbindUserInput() {
+        if (!userInputBound) return;
+        userInputBound = false;
+        window.removeEventListener('keydown', onUserInput, true);
+        window.removeEventListener('pointerdown', onUserInput, true);
+      }
+
+      function watchState() {
+        if (watching) return;
+        watching = true;
+        pollTimer = setInterval(function () {
+          var state = readPythonState();
+          if (!state) return;
+          if (active && state.demo === true) seeingDemo = true;
+          if (active && seeingDemo && state.demo !== true) {
+            active = false;
+            seeingDemo = false;
+            unbindUserInput();
+            emit('demo:stop', { reason: 'game', state: getState() });
+          }
+          var lumens = typeof state.lumens === 'number' ? state.lumens : null;
+          if (lumens !== null && lastLumens !== null && lumens !== lastLumens) {
+            emit('score', { score: lumens, phase: state.phase, autoplay: state.autoplay });
+          }
+          lastLumens = lumens;
+        }, 500);
+      }
+
+      var control = {
+        getState: getState,
+        startDemo: function (options) {
+          var deadline = Date.now() + START_TIMEOUT_MS;
+          return waitForBridge(deadline)
+            .then(function () {
+              active = true;
+              seeingDemo = false;
+              lastLumens = null;
+              requestStart();
+              watchState();
+              return waitForAutoplay(deadline);
+            })
+            .then(function (state) {
+              seeingDemo = true;
+              bindUserInput();
+              var resultState = getState();
+              emit('demo:start', { autoplay: resultState.autoplay, state: resultState });
+              return { ok: true, state: resultState };
+            })
+            .catch(function (err) {
+              active = false;
+              unbindUserInput();
+              return { ok: false, error: String(err && err.message || err), state: getState() };
+            });
+        },
+        stopDemo: function (reason) {
+          var wasActive = active;
+          active = false;
+          seeingDemo = false;
+          unbindUserInput();
+          if (readPythonState()) requestStop();
+          if (wasActive) emit('demo:stop', { reason: reason || 'api' });
+          return { ok: true, wasActive: wasActive, state: getState() };
+        },
+      };
+
+      window.ageOfMycology = {
+        version: '1.0.0',
+        control: control,
+        getState: control.getState,
+        startDemo: control.startDemo,
+        stopDemo: control.stopDemo,
+      };
+
+      // Announce the bridge once the Python loop starts publishing.
+      waitForBridge(Date.now() + 120000)
+        .then(function () { emit('ready', { state: getState() }); })
+        .catch(function () { /* boot failure is already surfaced by the loader */ });
+    })();
+    </script>
+
 </body>
 </html>

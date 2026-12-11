@@ -31,6 +31,7 @@ from rendering import Renderer
 from sprites import MushroomSprites
 from ui import UIManager
 from utils import *
+from web_embed import update as update_web_embed
 
 
 class Game:
@@ -944,6 +945,7 @@ class Game:
 
 
     def update(self, dt):
+        update_web_embed(self)
         self.ui_time += dt
         self.update_encounter_banner(dt)
         if self.inventory_page_anim_t > 0 and self.inventory_page != self.inventory_page_target:
