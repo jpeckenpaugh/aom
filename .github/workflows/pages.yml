@@ -171,6 +171,15 @@ jobs:
                   page.on("response", lambda r: print("HTTP", r.status, r.url) if r.status >= 400 else None)
                   page.on("pageerror", lambda exc: page_errors.append(str(exc)))
 
+                  # INDEX selects settings by hostname. Test the real site config
+                  # while keeping the candidate Pygbag bundle on localhost.
+                  page.route(
+                      "https://idx.getops.net/sites/localhost.json*",
+                      lambda route: route.continue_(url=route.request.url.replace(
+                          "/sites/localhost.json", "/sites/aom.livive.net.json", 1
+                      )),
+                  )
+
                   # Pygbag 0.9.3 emits runtime URLs rooted at `localhost`.
                   page.goto(f"http://localhost:{port}/", wait_until="domcontentloaded", timeout=60000)
                   canvases = page.locator("canvas")
