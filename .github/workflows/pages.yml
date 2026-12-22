@@ -161,13 +161,14 @@ jobs:
 
           def on_console(message):
               if message.type == "error" and not any(s in message.text for s in benign):
-                  console_errors.append(message.text)
+                  console_errors.append((message.location.get("url"), message.text))
 
           try:
               with sync_playwright() as playwright:
                   browser = playwright.chromium.launch(headless=True)
                   page = browser.new_page(viewport={"width": 1280, "height": 720})
                   page.on("console", on_console)
+                  page.on("response", lambda r: print("HTTP", r.status, r.url) if r.status >= 400 else None)
                   page.on("pageerror", lambda exc: page_errors.append(str(exc)))
 
                   # Pygbag 0.9.3 emits runtime URLs rooted at `localhost`.
