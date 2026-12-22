@@ -1,0 +1,21 @@
+{
+  "name": "three-preview",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "tsc --noEmit --skipLibCheck --module esnext --moduleResolution bundler --target es2022 src.ts",
+    "test": "node --test navigation.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@types/three": "^0.188.0",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "private": true
+}

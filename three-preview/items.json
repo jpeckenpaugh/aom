@@ -1,0 +1,32 @@
+[
+  {
+    "key": "lumen",
+    "name": "Lumen",
+    "description": "A living mote of pale fungal energy. Lumens are gathered by seeking through the cave, then rooted into the mycelial network to wake deeper growth."
+  },
+  {
+    "key": "shell",
+    "name": "Glass Shell",
+    "description": "A spiral shell with glassy facets, useful for focusing echoes and preserving delicate cave resonance."
+  },
+  {
+    "key": "acorn",
+    "name": "Acorn",
+    "description": "A compact seed of stored forest memory. Acorns carry patient energy for future growth."
+  },
+  {
+    "key": "root",
+    "name": "Root",
+    "description": "A measure of established mycelial reach. Roots mark where the network has taken hold beneath the stone."
+  },
+  {
+    "key": "crystal",
+    "name": "Crystal",
+    "description": "A clear quartz shard that catches and bends cave light into precise channels."
+  },
+  {
+    "key": "amber",
+    "name": "Amber Shard",
+    "description": "A warm shard of hardened sap, holding old sunlight in a mineral-like glow."
+  }
+]

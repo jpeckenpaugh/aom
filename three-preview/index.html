@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1520" />
+    <title>Age of Mycology — Speleos Prime</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="world" aria-label="Speleos Prime cavern. Move using WASD, arrow keys, or click the ground."></canvas>
+      <header class="plaque"><span class="eyebrow">AGE OF MYCOLOGY</span><h1>Speleos Prime</h1><span class="subtitle">Sanctuary of the first light</span></header>
+      <aside class="chapter"><span class="diamond">✧</span><div><span class="eyebrow">A SMALL PILGRIMAGE</span><p id="objective">Gather the scattered light <b>0 / 10</b></p><small id="hint">Ten lumens. One sleeping sanctuary.</small></div></aside>
+      <div id="toast" role="status"></div>
+      <footer>
+        <div class="controls"><kbd>W A S D</kbd><span>or arrows · click to wander</span></div>
+        <section class="inventory" aria-label="Inventory">
+        </section>
+        <section id="inventory-details" class="inventory-details" role="dialog" aria-modal="false" aria-labelledby="item-name" aria-describedby="item-description" hidden>
+          <button id="inventory-close" class="inventory-close" type="button" aria-label="Close item details">×</button>
+          <div class="item-art">
+            <div id="item-preview" class="item-preview" role="slider" tabindex="0" aria-label="Rotate item" aria-describedby="rotate-hint" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+              <img id="item-image" width="180" height="180" alt="" draggable="false" />
+            </div>
+            <small id="rotate-hint">Drag to rotate · ← →</small>
+          </div>
+          <div class="item-copy">
+            <span class="eyebrow">COLLECTED WONDERS</span>
+            <h2 id="item-name"></h2>
+            <p class="item-count" role="status" aria-atomic="true">Count <b id="item-count">0</b></p>
+            <p id="item-description"></p>
+          </div>
+        </section>
+        <div class="actions"><button id="guide">✧ &nbsp; AutoGuide</button><button id="restart" title="Restart pilgrimage">↻</button></div>
+      </footer>
+      <div class="vignette"></div>
+    </main>
+    <script type="module" src="/src.ts"></script>
+  </body>
+</html>

@@ -21,6 +21,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Preserve the original inventory frames before the Pygame atlas step removes them.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build and test the Three.js preview
+        working-directory: three-preview
+        run: |
+          npm ci --ignore-scripts
+          npm run check
+          npm test
+          npm run build -- --base=/v2/
+          test -s dist/mushroom.glb
+          test -s dist/root_icon.png
+          test -s dist/collectibles/lumen_spin/lumen_00.png
+          test ! -e dist/hero.glb
+
       - name: Set up Python 3.14
         uses: actions/setup-python@v5
         with:
@@ -185,6 +201,11 @@ jobs:
           name: browser-smoke
           path: browser-smoke.png
           if-no-files-found: warn
+
+      - name: Include the preview at /v2/
+        run: |
+          mv three-preview/dist AoM/build/web/v2
+          test -s AoM/build/web/v2/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

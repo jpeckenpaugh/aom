@@ -1,0 +1,5 @@
+node_modules/
+dist/
+/public/hero.glb
+/hero.glb
+/mushroom.glb
