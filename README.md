@@ -13,8 +13,9 @@ compiled to WebAssembly with Pygbag.
 [![CI](https://github.com/jpeckenpaugh/aom/actions/workflows/ci.yml/badge.svg)](https://github.com/jpeckenpaugh/aom/actions/workflows/ci.yml)
 [![Pages](https://github.com/jpeckenpaugh/aom/actions/workflows/pages.yml/badge.svg)](https://aom.livive.net/)
 
-**▶ [Play in the browser](https://aom.livive.net/)** — no install; the 1280×720
-Pygbag build loads straight from GitHub Pages.
+**[Play the original Pygame game](https://aom.livive.net/)** for colony building and progression, or **[try the Three.js preview](https://aom.livive.net/v2/)** for a 3D tour of Speleos Prime.
+
+In v2, choose **Start Adventure** to explore or **Start AutoGuide** to watch the mushroom collect ten lumens and return home. The preview covers one cavern. Colony building and combat remain in the original game.
 
 <p align="center">
   <a href="https://aom.livive.net/">
@@ -23,7 +24,7 @@ Pygbag build loads straight from GitHub Pages.
 </p>
 <p align="center"><sub>Cavern exploration and lumen collection · <a href="https://aom.livive.net/">Play live</a> · <a href="https://www.livive.net/p/aom/">Livive project page</a></sub></p>
 
-## What it is
+## Original Pygame game
 
 - **Runs in the browser.** Python 3.14 and Pygame CE compiled to WebAssembly
   with Pygbag; a 1280×720 canvas, no install and no native client.
@@ -40,6 +41,20 @@ Pygbag build loads straight from GitHub Pages.
   the built bundle in headless Chromium before deploying.
 
 ## Quick start
+
+### Three.js preview
+
+Use Node.js 24 to match GitHub Pages. Open the local URL printed by Vite.
+
+```sh
+cd three-preview
+npm ci
+npm run dev
+```
+
+### Pygame
+
+Run these commands from the repository root.
 
 ```sh
 uv sync --frozen
@@ -73,12 +88,15 @@ python -m pygbag --build --template default-browserfs.tmpl \
 
 | Doc | Contents |
 | --- | --- |
-| [Build & deployment](docs/build.md) | Pages pipeline, `web-10fps` atlas packing, local Pygbag builds |
+| [Three.js preview](three-preview/README.md) | Controls, startup, performance overlay, models and inventory |
+| [Build & deployment](docs/build.md) | Pages pipeline, local Vite and Pygbag builds, atlas packing |
+| [Pygame embed API](docs/embed.md) | Programmatic demo controls for the original game |
 
 ## Project layout
 
 ```
 AoM/          Python game source, sprites, fonts, and runtime assets
+three-preview/ Three.js and TypeScript preview served at /v2/
 config/       default.toml display, frame-rate, and build settings
 tools/        pack_web_atlas.py — lossless sprite-atlas builder for the web
 demos/        latest 41-second gameplay clip, WebP thumb, six gallery stills
