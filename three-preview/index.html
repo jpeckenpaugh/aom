@@ -7,9 +7,10 @@
     <title>Age of Mycology — Speleos Prime</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
-  <body>
+  <body data-phase="loading">
     <main id="game">
       <canvas id="world" aria-label="Speleos Prime cavern. Move using WASD, arrow keys, or click the ground."></canvas>
+      <div id="hud" inert aria-hidden="true">
       <header class="plaque"><span class="eyebrow">AGE OF MYCOLOGY</span><h1>Speleos Prime</h1><span class="subtitle">Sanctuary of the first light</span></header>
       <aside class="chapter"><span class="diamond">✧</span><div><span class="eyebrow">A SMALL PILGRIMAGE</span><p id="objective">Gather the scattered light <b>0 / 10</b></p><small id="hint">Ten lumens. One sleeping sanctuary.</small></div></aside>
       <div id="toast" role="status"></div>
@@ -34,7 +35,32 @@
         </section>
         <div class="actions"><button id="guide">✧ &nbsp; AutoGuide</button><button id="restart" title="Restart pilgrimage">↻</button></div>
       </footer>
+      </div>
       <div class="vignette"></div>
+      <section id="title-screen" aria-labelledby="title-name" inert aria-hidden="true">
+        <div class="title-heading">
+          <p class="title-place">Speleos Prime</p>
+          <h2 id="title-name">Age of <span>Mycology</span></h2>
+          <div class="title-ornament" aria-hidden="true"><span>✧</span></div>
+          <p class="title-caption">Beneath the world, a little light awakens.</p>
+        </div>
+        <div class="title-actions">
+          <button id="start-adventure" type="button">Start Adventure</button>
+          <button id="start-autoguide" type="button">Start AutoGuide</button>
+          <small>A pilgrimage into the first light</small>
+        </div>
+      </section>
+      <section id="loading-screen" aria-labelledby="loading-heading" aria-busy="true">
+        <div class="loading-spores" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="loading-copy">
+          <p class="title-place">Speleos Prime</p>
+          <h2 id="loading-heading">A world beneath</h2>
+          <p id="loading-stage" role="status" aria-live="polite">Opening the sanctuary…</p>
+          <progress id="loading-progress" max="100" value="0" aria-label="Preparing the sanctuary"></progress>
+          <button id="loading-retry" type="button" hidden>Try again</button>
+          <noscript>JavaScript is needed to enter the sanctuary.</noscript>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src.ts"></script>
   </body>

@@ -4,13 +4,15 @@ Run `npm ci` and `npm run dev` from this directory. Use the local URL printed by
 
 ## Playtest
 
+- Choose Start Adventure for manual play or Start AutoGuide for a guided run. Both use the same scene as the title screen.
+- Add `?perf=1` to display frame rate, draw calls, frame time and rendering resolution. The title scene targets 30 FPS.
 - Use WASD, arrow keys, or click the ground to move. Scroll to zoom.
 - Collect all ten lumens and return to the center. AutoGuide can complete the route. Moving manually takes over.
 - Use the circular arrow to restart. Only the lumen counter is active. Building, combat, and the colony economy are outside this slice.
 
 ## Local models
 
-The default scene uses an optional optimized `mushroom.glb`. Without it, the procedural red Amanita is the fallback. Use `?model=classic` to force the Amanita or `?model=1` to inspect the original raw `hero.glb`. The raw mesh is large and has no embedded textures.
+The default scene waits for the optimized `mushroom.glb` before revealing the title. Use `?model=classic` to explicitly choose the procedural red Amanita or `?model=1` to inspect the original raw `hero.glb` locally. The raw mesh is large and has no embedded textures.
 
 Only the optimized public/mushroom.glb ships with the preview. Keep hero.glb at the project root for local use. Run npm run build -- --base=/v2/ to reproduce the Pages build.
 
